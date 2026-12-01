@@ -9,7 +9,6 @@ interface AlertProps {
   className?: string;
 }
 
-/** Inline message. Errors use role="alert" so screen readers announce them straight away. */
 export function Alert({ tone, title, children, className }: AlertProps) {
   const isError = tone === "error";
   return (

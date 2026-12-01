@@ -5,11 +5,9 @@ interface StatePanelProps {
   title: string;
   description?: string;
   action?: ReactNode;
-  /** Use "alert" for errors so assistive tech announces them. */
   role?: "alert" | "status";
 }
 
-/** Centered message used for empty and error states. */
 export function StatePanel({ icon, title, description, action, role = "status" }: StatePanelProps) {
   return (
     <div role={role} className="flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">

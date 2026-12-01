@@ -36,8 +36,8 @@ describe("<Modal />", () => {
   it("keeps Tab focus inside the dialog", async () => {
     render(<Harness />);
     await userEvent.click(screen.getByRole("button", { name: "Open" }));
-    await userEvent.tab(); // Confirm
-    await userEvent.tab(); // wraps to the close button
+    await userEvent.tab();
+    await userEvent.tab(); 
     expect(screen.getByRole("button", { name: "Close dialog" })).toHaveFocus();
     await userEvent.tab({ shift: true });
     expect(screen.getByRole("button", { name: "Confirm" })).toHaveFocus();

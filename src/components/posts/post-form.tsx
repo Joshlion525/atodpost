@@ -55,7 +55,7 @@ export function PostForm({ initialValues = emptyPostValues, author, submitLabel,
               rows={5}
               placeholder="What is this post about? (at least 10 characters)"
             />
-            <ReadOnlyField label="Author" value={author} icon={<LockIcon width={16} height={16} />} hint="Set automatically and can't be changed." />
+            <ReadOnlyField label="Author" value={author} icon={<LockIcon width={16} height={16} />} />
 
             {formStatus?.error && (
               <Alert tone="error" title="Something went wrong">

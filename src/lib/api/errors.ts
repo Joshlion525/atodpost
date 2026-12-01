@@ -2,7 +2,6 @@ import { isAxiosError } from "axios";
 
 const FALLBACK_MESSAGE = "Something went wrong. Please try again.";
 
-/** Turns any thrown value into a message that is safe to show to users. */
 export function getErrorMessage(error: unknown, fallback = FALLBACK_MESSAGE): string {
   if (isAxiosError<{ message?: string }>(error)) {
     const serverMessage = error.response?.data?.message;
@@ -20,7 +19,6 @@ export function getErrorMessage(error: unknown, fallback = FALLBACK_MESSAGE): st
   return fallback;
 }
 
-/** True for 4xx responses, which won't succeed if retried. */
 export function isClientError(error: unknown): boolean {
   if (!isAxiosError(error) || !error.response) return false;
   return error.response.status >= 400 && error.response.status < 500;

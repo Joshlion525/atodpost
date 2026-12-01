@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getUserFromSession, SESSION_COOKIE } from "@/lib/auth/session";
 
-/** Sends signed-out visitors to /login and signed-in visitors away from it. */
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const user = getUserFromSession(request.cookies.get(SESSION_COOKIE)?.value);
@@ -21,6 +20,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip API routes, Next internals and files with an extension (images, favicon…).
   matcher: ["/((?!api|_next/static|_next/image|.*\\..*).*)"],
 };

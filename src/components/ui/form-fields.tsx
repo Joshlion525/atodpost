@@ -4,7 +4,6 @@ import { useField } from "formik";
 import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
 
-// 16px text on phones stops iOS Safari zooming in when a field is focused.
 const controlClasses =
   "block w-full rounded-lg border bg-white px-3 py-2 text-base text-slate-900 sm:text-sm shadow-sm placeholder:text-slate-400 transition-colors disabled:cursor-not-allowed disabled:bg-slate-50 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:disabled:bg-slate-900";
 
@@ -25,7 +24,6 @@ interface FieldShellProps {
   children: ReactNode;
 }
 
-/** Label, hint and error text shared by every field. */
 function FieldShell({ id, label, hint, hintId, error, errorId, required, labelClassName, children }: FieldShellProps) {
   return (
     <div className="space-y-1.5">
@@ -52,7 +50,6 @@ function FieldShell({ id, label, hint, hintId, error, errorId, required, labelCl
   );
 }
 
-/** Wires a Formik field to ids and ARIA attributes. Errors only show once a field is touched. */
 function useFieldA11y(name: string, hint?: ReactNode) {
   const [field, meta] = useField<string>(name);
   const id = useId();
@@ -75,11 +72,8 @@ interface CommonProps {
 }
 
 interface TextFieldProps extends CommonProps, Omit<InputHTMLAttributes<HTMLInputElement>, "name"> {
-  /** Decorative icon shown inside the input, on the left. */
   leadingIcon?: ReactNode;
-  /** Interactive content inside the input, on the right (e.g. a show-password button). */
   trailing?: ReactNode;
-  /** Replaces the default label styles. */
   labelClassName?: string;
 }
 
@@ -164,14 +158,9 @@ interface ReadOnlyFieldProps {
   label: string;
   value: string;
   hint?: ReactNode;
-  /** Shown on the right, e.g. a lock to signal the value can't be changed. */
   icon?: ReactNode;
 }
 
-/**
- * Shows a value the user can see and copy but not change. It's a real read-only input,
- * so it is labelled, focusable and announced as read-only by screen readers.
- */
 export function ReadOnlyField({ label, value, hint, icon }: ReadOnlyFieldProps) {
   const id = useId();
   const hintId = `${id}-hint`;

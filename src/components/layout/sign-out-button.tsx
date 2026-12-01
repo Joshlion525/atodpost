@@ -6,7 +6,6 @@ import { useLogout } from "@/hooks/use-auth";
 import { getErrorMessage } from "@/lib/api/errors";
 import { useToast } from "@/providers/toast-provider";
 
-/** "Sign out" item for the bottom of the side navigation. Styled like the nav links above it. */
 export function SignOutButton() {
   const logout = useLogout();
   const toast = useToast();

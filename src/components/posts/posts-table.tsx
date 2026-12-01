@@ -7,22 +7,14 @@ import type { Post } from "@/types/post";
 
 export interface PostsTableProps {
   posts: Post[];
-  /** Briefly highlights a row, e.g. a post that was just created. */
   highlightedId?: number | null;
   caption: string;
-  /** Serial number of the first row, so numbering continues across pages. */
   firstSerial?: number;
-  /** Author names by user id; see `authorName` for the fallbacks. */
   authors?: ReadonlyMap<number, string>;
 }
 
 const BODY_PREVIEW_LENGTH = 70;
 
-/**
- * The title is the row's only link. Its ::after box is stretched over the whole row
- * (the row is `relative`), so clicking anywhere opens the post, while keyboard and
- * screen-reader users still get one ordinary, well-named link per post.
- */
 const rowLink =
   "after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-indigo-500";
 
@@ -36,7 +28,6 @@ function NewBadge() {
   );
 }
 
-/** Decorative cue that the row opens the post. The link itself is the title. */
 function RowArrow() {
   return (
     <span
@@ -48,10 +39,6 @@ function RowArrow() {
   );
 }
 
-/**
- * A semantic table on tablet and desktop; stacked cards on phones,
- * where several text columns would be too cramped to read.
- */
 export function PostsTable({ posts, highlightedId, caption, firstSerial = 1, authors = new Map() }: PostsTableProps) {
   const rowHighlight = (id: number) =>
     id === highlightedId && "bg-indigo-50/80 motion-safe:transition-colors motion-safe:duration-700 dark:bg-indigo-500/10";
@@ -66,7 +53,6 @@ export function PostsTable({ posts, highlightedId, caption, firstSerial = 1, aut
               <th scope="col" className="w-16 px-4 py-3">S/N</th>
               <th scope="col" className="px-4 py-3">Title</th>
               <th scope="col" className="px-4 py-3">Author</th>
-              {/* The body preview needs room, so it only shows on wider screens. */}
               <th scope="col" className="hidden px-4 py-3 lg:table-cell">Body</th>
               <th scope="col" className="w-px px-4 py-3">
                 <span className="sr-only">Open</span>

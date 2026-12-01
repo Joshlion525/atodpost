@@ -217,25 +217,6 @@ export function PostDetails({ id }: { id: number }) {
   );
 }
 
-function Chip({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-full bg-white/80 px-2.5 py-1 text-xs font-medium text-slate-600 ring-1 ring-slate-200 ring-inset dark:bg-slate-800/80 dark:text-slate-300 dark:ring-slate-700",
-        className,
-      )}
-    >
-      {children}
-    </span>
-  );
-}
-
 function DetailRow({
   label,
   children,

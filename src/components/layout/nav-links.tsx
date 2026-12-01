@@ -10,7 +10,6 @@ interface NavItem {
   label: string;
   href: string;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
-  /** Paths that also mark this item as current. */
   matches?: (pathname: string) => boolean;
   external?: boolean;
 }
@@ -27,10 +26,6 @@ interface NavLinksProps {
   onNavigate?: () => void;
 }
 
-/**
- * The current path is only known at request time on dynamic routes (/posts/[id]),
- * so the links render without an active state first and stream in the highlight.
- */
 export function NavLinks(props: NavLinksProps) {
   return (
     <Suspense fallback={<NavList {...props} pathname={null} />}>

@@ -27,10 +27,8 @@ const posts: Post[] = Array.from({ length: 25 }, (_, i) => ({
   body: `Body for post ${i + 1}, long enough to preview.`,
 }));
 
-/** The desktop table (cards for phones are also rendered but hidden by CSS). */
 const table = () => screen.getByRole("table");
 const rows = () => within(table()).getAllByRole("row").slice(1);
-/** Post titles in table order, read from the title link in the second column. */
 const rowTitles = () => rows().map((row) => within(within(row).getAllByRole("cell")[1]).getByRole("link").textContent);
 const serials = () => rows().map((row) => within(row).getAllByRole("cell")[0].textContent);
 const titles = (...ids: number[]) => ids.map((id) => `Seeded post ${id}`);
@@ -83,7 +81,6 @@ describe("<PostsDashboard />", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Page 3" }));
     expect(rowTitles()).toEqual(titles(21, 22, 23, 24, 25));
-    // Serial numbers keep counting across pages.
     expect(serials()).toEqual(["21", "22", "23", "24", "25"]);
   });
 
@@ -127,13 +124,11 @@ describe("<PostsDashboard />", () => {
     await userEvent.click(within(dialog).getByRole("button", { name: "Create post" }));
 
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-    // The API still gets a userId: a random JSONPlaceholder user from 1 to 10.
     expect(api.createPost).toHaveBeenCalledWith({ title: "Brand new post", body: "Created from a test.", userId: expect.any(Number) });
     const { userId } = api.createPost.mock.calls[0][0];
     expect(userId).toBeGreaterThanOrEqual(1);
     expect(userId).toBeLessThanOrEqual(10);
     expect(rowTitles()[0]).toBe("Brand new post");
-    // …but the table shows the signed-in user as the author.
     expect(within(rows()[0]).getAllByRole("cell")[2]).toHaveTextContent("Amara Okafor");
     expect(screen.getByText("Post created")).toBeInTheDocument();
   });

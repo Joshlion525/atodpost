@@ -2,7 +2,6 @@ import axios from "axios";
 import type { SessionUser } from "@/lib/auth/session";
 import type { LoginValues } from "@/lib/validation/auth";
 
-/** Talks to this app's own mock auth routes (not JSONPlaceholder). */
 const authClient = axios.create({ baseURL: "/api/auth", timeout: 10_000 });
 
 export async function login(values: LoginValues): Promise<SessionUser> {

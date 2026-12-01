@@ -5,7 +5,6 @@ import { ChevronLeftIcon, ChevronRightIcon } from "./icons";
 
 type PageItem = number | "ellipsis";
 
-/** Page numbers to show, e.g. [1, "ellipsis", 4, 5, 6, "ellipsis", 10]. */
 export function getPageItems(current: number, total: number): PageItem[] {
   if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
   const pages = new Set([1, total, current - 1, current, current + 1]);
@@ -42,7 +41,6 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Pagination
         <span className="max-sm:sr-only">Previous</span>
       </button>
 
-      {/* Compact label on phones, numbered buttons on wider screens. */}
       <span className="px-2 text-sm text-slate-600 sm:hidden dark:text-slate-300">
         Page {currentPage} of {totalPages}
       </span>

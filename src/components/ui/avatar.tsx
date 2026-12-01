@@ -15,7 +15,6 @@ const sizes = {
   md: "size-10 text-sm",
 } as const;
 
-/** Initials in a circle. Decorative: show the name as text next to it. */
 export function Avatar({ name, size = "sm", className }: { name: string; size?: keyof typeof sizes; className?: string }) {
   return (
     <span

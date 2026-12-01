@@ -13,7 +13,6 @@ export interface ModalProps {
   description?: string;
   children: ReactNode;
   size?: "sm" | "md" | "lg";
-  /** Blocks closing (Escape, backdrop, close button), e.g. while a request is in flight. */
   preventClose?: boolean;
 }
 
@@ -30,7 +29,6 @@ export function Modal({ open, onClose, title, description, children, size = "md"
 
   useFocusTrap(panelRef, open, requestClose);
 
-  // Stop the page behind the modal from scrolling.
   useEffect(() => {
     if (!open) return;
     const { overflow } = document.body.style;

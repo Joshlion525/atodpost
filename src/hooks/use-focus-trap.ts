@@ -11,13 +11,6 @@ const FOCUSABLE_SELECTOR = [
   "[tabindex]:not([tabindex='-1'])",
 ].join(",");
 
-/**
- * Keeps keyboard focus inside `ref` while `active`:
- * - moves focus in on open (to `[data-autofocus]` or the first focusable element),
- * - wraps Tab / Shift+Tab,
- * - calls `onEscape` on Escape,
- * - gives focus back to whatever had it before on close.
- */
 export function useFocusTrap<T extends HTMLElement>(
   ref: RefObject<T | null>,
   active: boolean,
@@ -68,7 +61,6 @@ export function useFocusTrap<T extends HTMLElement>(
     document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
-      // If the trigger is gone (e.g. its row was deleted), fall back to the main content.
       const fallback = document.getElementById("main-content");
       if (previouslyFocused?.isConnected) previouslyFocused.focus();
       else fallback?.focus();

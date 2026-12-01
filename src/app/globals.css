@@ -1,6 +1,5 @@
 @import "tailwindcss";
 
-/* Dark mode follows a `.dark` class on <html>, set before paint by the theme script. */
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
@@ -20,7 +19,6 @@
     @apply bg-slate-50 font-sans text-slate-900 dark:bg-slate-950 dark:text-slate-100;
   }
 
-  /* One visible focus ring for every interactive element. */
   :focus-visible {
     outline: 2px solid var(--color-indigo-500);
     outline-offset: 2px;
