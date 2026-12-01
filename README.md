@@ -36,7 +36,7 @@ Requires Node.js 20.9 or newer.
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
+npm run dev        # http://localhost:4000
 ```
 
 Other scripts:
