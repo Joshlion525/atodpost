@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ComponentType, SVGProps } from "react";
+import { Suspense, type ComponentType, type SVGProps } from "react";
 import { BookIcon, PostsIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 
@@ -23,13 +23,32 @@ const NAV_ITEMS: NavItem[] = [
 const itemClasses =
   "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors";
 
-export function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
-  const pathname = usePathname();
+interface NavLinksProps {
+  onNavigate?: () => void;
+}
 
+/**
+ * The current path is only known at request time on dynamic routes (/posts/[id]),
+ * so the links render without an active state first and stream in the highlight.
+ */
+export function NavLinks(props: NavLinksProps) {
+  return (
+    <Suspense fallback={<NavList {...props} pathname={null} />}>
+      <CurrentNavList {...props} />
+    </Suspense>
+  );
+}
+
+function CurrentNavList(props: NavLinksProps) {
+  const pathname = usePathname();
+  return <NavList {...props} pathname={pathname} />;
+}
+
+function NavList({ onNavigate, pathname }: NavLinksProps & { pathname: string | null }) {
   return (
     <ul className="space-y-1">
       {NAV_ITEMS.map(({ label, href, icon: Icon, matches, external }) => {
-        const isCurrent = !external && (matches ? matches(pathname) : pathname === href);
+        const isCurrent = !external && pathname !== null && (matches ? matches(pathname) : pathname === href);
         const classes = cn(
           itemClasses,
           isCurrent
