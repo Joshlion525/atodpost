@@ -68,7 +68,10 @@ export function useFocusTrap<T extends HTMLElement>(
     document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
+      // If the trigger is gone (e.g. its row was deleted), fall back to the main content.
+      const fallback = document.getElementById("main-content");
       if (previouslyFocused?.isConnected) previouslyFocused.focus();
+      else fallback?.focus();
     };
   }, [active, ref]);
 }

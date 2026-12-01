@@ -34,10 +34,10 @@ export function PostsTable({ posts, onEdit, onDelete, highlightedId, caption }: 
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full text-left text-sm">
           <caption className="sr-only">{caption}</caption>
-          <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold tracking-wide text-slate-500 uppercase dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-400">
+          <thead className="border-b whitespace-nowrap border-slate-200 bg-slate-50 text-xs font-semibold tracking-wide text-slate-500 uppercase dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-400">
             <tr>
               <th scope="col" className="w-16 px-4 py-3">ID</th>
-              <th scope="col" className="w-20 px-4 py-3">User ID</th>
+              <th scope="col" className="w-24 px-4 py-3">User ID</th>
               <th scope="col" className="px-4 py-3">Title</th>
               <th scope="col" className="px-4 py-3">Body</th>
               <th scope="col" className="w-32 px-4 py-3 text-right">

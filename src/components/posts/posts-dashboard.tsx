@@ -39,14 +39,18 @@ export function PostsDashboard() {
 
   // Mirror page and search in the URL so a refresh or "back" keeps your place.
   // history.replaceState is picked up by Next's router without a server round trip.
+  // Wait for data first: until then every page clamps to 1 and would wipe ?page= from the URL.
+  const hasData = posts !== undefined;
   useEffect(() => {
+    if (!hasData) return;
     const params = new URLSearchParams();
     if (currentPage > 1) params.set("page", String(currentPage));
     if (search.trim()) params.set("q", search.trim());
     const query = params.toString();
-    const url = query ? `?${query}` : window.location.pathname;
-    if (url !== `${window.location.search || window.location.pathname}`) window.history.replaceState(null, "", url);
-  }, [currentPage, search]);
+    const nextUrl = query ? `?${query}` : window.location.pathname;
+    const currentUrl = window.location.search || window.location.pathname;
+    if (nextUrl !== currentUrl) window.history.replaceState(null, "", nextUrl);
+  }, [hasData, currentPage, search]);
 
   useEffect(() => {
     if (highlightedId === null) return;
