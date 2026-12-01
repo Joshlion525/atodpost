@@ -5,13 +5,10 @@ import { useFocusTrap } from "@/hooks/use-focus-trap";
 import { CloseIcon, MenuIcon } from "@/components/ui/icons";
 import { Brand } from "./brand";
 import { NavLinks } from "./nav-links";
+import { SignOutButton } from "./sign-out-button";
 import { ThemeToggle } from "./theme-toggle";
 import { UserMenu } from "./user-menu";
 
-/**
- * Dashboard frame: a fixed sidebar on large screens and a top bar with a
- * slide-out menu (drawer) on phones and tablets.
- */
 export function AppShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const drawerRef = useRef<HTMLDivElement>(null);
@@ -23,12 +20,11 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="min-h-dvh">
       <a
         href="#main-content"
-        className="sr-only z-[70] rounded-lg bg-indigo-600 px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        className="sr-only z-70 rounded-lg bg-indigo-600 px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
         Skip to main content
       </a>
 
-      {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-slate-200 bg-white lg:flex dark:border-slate-800 dark:bg-slate-900">
         <div className="flex h-16 items-center px-5">
           <Brand />
@@ -36,10 +32,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         <nav aria-label="Main" className="flex-1 px-3 py-4">
           <NavLinks />
         </nav>
-        <p className="px-5 py-4 text-xs text-slate-400 dark:text-slate-500">Data from JSONPlaceholder</p>
+        <div className="border-t border-slate-200 px-3 py-4 dark:border-slate-800">
+          <SignOutButton />
+        </div>
       </aside>
 
-      {/* Mobile / tablet drawer */}
       {menuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div aria-hidden="true" className="absolute inset-0 bg-slate-950/50 motion-safe:animate-[fade-in_150ms_ease-out]" onClick={closeMenu} />
@@ -65,6 +62,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             <nav aria-label="Main" className="flex-1 px-3 py-4">
               <NavLinks onNavigate={closeMenu} />
             </nav>
+            <div className="border-t border-slate-200 px-3 py-4 dark:border-slate-800">
+              <SignOutButton />
+            </div>
           </div>
         </div>
       )}
@@ -91,7 +91,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 py-6 focus:outline-none sm:px-6 lg:px-8 lg:py-8">
+        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-8xl px-4 py-6 focus:outline-none sm:px-6 lg:px-8 lg:py-8">
           {children}
         </main>
       </div>

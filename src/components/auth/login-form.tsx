@@ -1,77 +1,99 @@
 "use client";
 
-import { Form, Formik, type FormikHelpers } from "formik";
+import { Form, Formik } from "formik";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Alert } from "@/components/ui/alert";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/form-fields";
+import { ArrowRightIcon, EyeIcon, EyeOffIcon, LockIcon, MailIcon, UserIcon } from "@/components/ui/icons";
 import { useLogin } from "@/hooks/use-auth";
+import { useToast } from "@/providers/toast-provider";
 import { getErrorMessage } from "@/lib/api/errors";
-import { MOCK_USERS } from "@/lib/auth/mock-users";
-import { safeRedirectPath } from "@/lib/auth/session";
+import { NAME_MAX_LENGTH, safeRedirectPath } from "@/lib/auth/session";
 import { loginSchema, type LoginValues } from "@/lib/validation/auth";
 
-const initialValues: LoginValues = { email: "", password: "" };
+const initialValues: LoginValues = { name: "", email: "", password: "" };
+const labelClasses = "text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400";
+const inputClasses = "h-12";
 
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const login = useLogin();
+  const toast = useToast();
+  const [showPassword, setShowPassword] = useState(false);
 
-  async function handleSubmit(values: LoginValues, helpers: FormikHelpers<LoginValues>) {
-    helpers.setStatus(undefined);
+  async function handleSubmit(values: LoginValues) {
     try {
       await login.mutateAsync(values);
       router.replace(safeRedirectPath(searchParams.get("from")));
       router.refresh();
     } catch (error) {
-      helpers.setStatus(getErrorMessage(error, "We couldn't sign you in. Please try again."));
+      toast.error("Couldn't sign in", getErrorMessage(error, "Please try again."));
     }
   }
 
   return (
     <Formik<LoginValues> initialValues={initialValues} validationSchema={loginSchema} onSubmit={handleSubmit}>
-      {({ isSubmitting, status, setValues, setTouched, setStatus }) => (
-        <div className="space-y-6">
-          <Form noValidate className="space-y-5">
-            <TextField name="email" type="email" label="Email" autoComplete="email" placeholder="you@example.com" required data-autofocus />
-            <TextField name="password" type="password" label="Password" autoComplete="current-password" placeholder="••••••••" required />
-            {typeof status === "string" && <Alert tone="error">{status}</Alert>}
-            <Button type="submit" className="w-full" isLoading={isSubmitting} loadingText="Signing in…">
-              Sign in
-            </Button>
-          </Form>
-
-          <section aria-labelledby="demo-accounts-heading" className="rounded-xl border border-dashed border-slate-300 p-4 dark:border-slate-700">
-            <h2 id="demo-accounts-heading" className="text-sm font-semibold text-slate-900 dark:text-white">
-              Demo accounts
-            </h2>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">These are mocked users. Pick one to fill in the form.</p>
-            <ul className="mt-3 space-y-2">
-              {MOCK_USERS.map((user) => (
-                <li key={user.id}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setStatus(undefined);
-                      void setValues({ email: user.email, password: user.password }, false);
-                      void setTouched({}, false);
-                    }}
-                    className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800"
-                  >
-                    <span className="min-w-0">
-                      <span className="block truncate font-mono text-xs text-slate-900 dark:text-white">{user.email}</span>
-                      <span className="block font-mono text-xs text-slate-500 dark:text-slate-400">{user.password}</span>
-                    </span>
-                    <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                      {user.role}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
+      {({ isSubmitting }) => (
+        <Form noValidate className="space-y-5">
+          <TextField
+            name="name"
+            type="text"
+            label="Name"
+            autoComplete="name"
+            placeholder="Jane Doe"
+            maxLength={NAME_MAX_LENGTH}
+            required
+            data-autofocus
+            leadingIcon={<UserIcon width={18} height={18} />}
+            labelClassName={labelClasses}
+            className={inputClasses}
+          />
+          <TextField
+            name="email"
+            type="email"
+            label="Email"
+            autoComplete="email"
+            placeholder="name@example.com"
+            required
+            leadingIcon={<MailIcon width={18} height={18} />}
+            labelClassName={labelClasses}
+            className={inputClasses}
+          />
+          <TextField
+            name="password"
+            type={showPassword ? "text" : "password"}
+            label="Password"
+            autoComplete="current-password"
+            placeholder="••••••••"
+            required
+            leadingIcon={<LockIcon width={18} height={18} />}
+            trailing={
+              <button
+                type="button"
+                onClick={() => setShowPassword((shown) => !shown)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                className="inline-flex size-9 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+              >
+                {showPassword ? <EyeOffIcon width={18} height={18} /> : <EyeIcon width={18} height={18} />}
+              </button>
+            }
+            labelClassName={labelClasses}
+            className={inputClasses}
+          />
+          <Button
+            type="submit"
+            size="lg"
+            className="group w-full shadow-md shadow-indigo-600/20 cursor-pointer"
+            isLoading={isSubmitting}
+            loadingText="Signing in…"
+          >
+            Sign in
+            <ArrowRightIcon width={18} height={18} className="transition-transform group-hover:translate-x-0.5" />
+          </Button>
+        </Form>
       )}
     </Formik>
   );

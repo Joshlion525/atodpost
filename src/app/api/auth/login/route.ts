@@ -1,8 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { ValidationError } from "yup";
-import { findUserByCredentials, SESSION_COOKIE, SESSION_MAX_AGE_SECONDS, toSessionUser } from "@/lib/auth/session";
+import { createSession, SESSION_COOKIE, SESSION_MAX_AGE_SECONDS } from "@/lib/auth/session";
 import { loginSchema } from "@/lib/validation/auth";
 
+/** Any credentials that pass the form's validation sign you in. */
 export async function POST(request: NextRequest) {
   let credentials;
   try {
@@ -12,13 +13,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ message }, { status: 400 });
   }
 
-  const user = findUserByCredentials(credentials.email, credentials.password);
-  if (!user) {
-    return NextResponse.json({ message: "Incorrect email or password." }, { status: 401 });
+  const session = createSession(credentials.name, credentials.email);
+  if (!session) {
+    return NextResponse.json({ message: "Enter a valid name and email address." }, { status: 400 });
   }
 
-  const response = NextResponse.json({ user: toSessionUser(user) });
-  response.cookies.set(SESSION_COOKIE, user.id, {
+  const response = NextResponse.json({ user: session.user });
+  response.cookies.set(SESSION_COOKIE, session.value, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",

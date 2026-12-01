@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { postSchema, toPostInput, type PostFormValues } from "./post";
+import { postSchema, toPostContent, type PostFormValues } from "./post";
 
-const valid: PostFormValues = { title: "A valid title", body: "A body that is long enough", userId: "4" };
+const valid: PostFormValues = { title: "A valid title", body: "A body that is long enough" };
 
 async function errorFor(values: Partial<PostFormValues>): Promise<string | undefined> {
   try {
@@ -23,11 +23,6 @@ describe("postSchema", () => {
     [{ title: "a".repeat(101) }, "Title must be 100 characters or fewer"],
     [{ body: "" }, "Body is required"],
     [{ body: "too short" }, "Body must be at least 10 characters"],
-    [{ userId: "" }, "User ID is required"],
-    [{ userId: "2.5" }, "User ID must be a whole number"],
-    [{ userId: "0" }, "User ID must be between 1 and 10"],
-    [{ userId: "11" }, "User ID must be between 1 and 10"],
-    [{ userId: "abc" }, "User ID must be a number"],
   ])("rejects %o", async (values, message) => {
     expect(await errorFor(values)).toBe(message);
   });
@@ -37,12 +32,11 @@ describe("postSchema", () => {
   });
 });
 
-describe("toPostInput", () => {
-  it("trims text and converts the user id to a number", () => {
-    expect(toPostInput({ title: "  Hi there ", body: " Body text here ", userId: "7" })).toEqual({
+describe("toPostContent", () => {
+  it("trims the title and body", () => {
+    expect(toPostContent({ title: "  Hi there ", body: " Body text here " })).toEqual({
       title: "Hi there",
       body: "Body text here",
-      userId: 7,
     });
   });
 });

@@ -2,9 +2,11 @@
 
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
+import { useSession } from "@/hooks/use-auth";
 import { useCreatePost, useDeletePost, useUpdatePost } from "@/hooks/use-posts";
+import { authorName, useAuthorNames } from "@/hooks/use-users";
 import { getErrorMessage } from "@/lib/api/errors";
-import { truncate } from "@/lib/posts";
+import { randomUserId, truncate } from "@/lib/posts";
 import { toFormValues } from "@/lib/validation/post";
 import { useToast } from "@/providers/toast-provider";
 import type { Post } from "@/types/post";
@@ -18,6 +20,7 @@ interface CreatePostModalProps {
 
 export function CreatePostModal({ open, onClose, onCreated }: CreatePostModalProps) {
   const createPost = useCreatePost();
+  const { data: user } = useSession();
   const toast = useToast();
 
   return (
@@ -29,11 +32,12 @@ export function CreatePostModal({ open, onClose, onCreated }: CreatePostModalPro
       preventClose={createPost.isPending}
     >
       <PostForm
+        author={user?.name ?? "Loading…"}
         submitLabel="Create post"
         submittingLabel="Creating…"
         onCancel={onClose}
-        onSubmit={async (input) => {
-          const post = await createPost.mutateAsync(input);
+        onSubmit={async (content) => {
+          const post = await createPost.mutateAsync({ input: { ...content, userId: randomUserId() }, authorName: user?.name });
           toast.success("Post created", `“${truncate(post.title, 48)}” was added as post #${post.id}.`);
           onCreated?.(post);
           onClose();
@@ -50,23 +54,25 @@ interface EditPostModalProps {
 
 export function EditPostModal({ post, onClose }: EditPostModalProps) {
   const updatePost = useUpdatePost();
+  const authors = useAuthorNames();
   const toast = useToast();
 
   return (
     <Modal
       open={post !== null}
       onClose={onClose}
-      title={post ? `Edit post #${post.id}` : "Edit post"}
+      title="Edit post"
       preventClose={updatePost.isPending}
     >
       {post && (
         <PostForm
           initialValues={toFormValues(post)}
+          author={authorName(authors, post)}
           submitLabel="Save changes"
           submittingLabel="Saving…"
           onCancel={onClose}
-          onSubmit={async (input) => {
-            await updatePost.mutateAsync({ id: post.id, input });
+          onSubmit={async (content) => {
+            await updatePost.mutateAsync({ id: post.id, input: { ...content, userId: post.userId } });
             toast.success("Post updated", `Changes to post #${post.id} were saved.`);
             onClose();
           }}
@@ -82,10 +88,6 @@ interface DeletePostDialogProps {
   onDeleted?: (post: Post) => void;
 }
 
-/**
- * Confirms a delete. The row disappears straight away (optimistic update)
- * and comes back with an error message if the request fails.
- */
 export function DeletePostDialog({ post, onClose, onDeleted }: DeletePostDialogProps) {
   const deletePost = useDeletePost();
   const toast = useToast();
@@ -109,7 +111,7 @@ export function DeletePostDialog({ post, onClose, onDeleted }: DeletePostDialogP
         <div className="space-y-5">
           <p className="text-sm text-slate-600 dark:text-slate-300">
             <span className="font-medium text-slate-900 dark:text-white">“{truncate(post.title, 80)}”</span> will be
-            removed from the table. This can&apos;t be undone.
+            removed from the table.
           </p>
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button variant="secondary" onClick={onClose} data-autofocus>

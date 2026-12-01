@@ -3,14 +3,14 @@
 A responsive Next.js dashboard that lists posts from [JSONPlaceholder](https://jsonplaceholder.typicode.com) and lets signed-in users create, edit and delete them.
 
 - **Live app:** _add your Vercel URL here_
-- **Demo login:** `admin@example.com` / `admin123` (more accounts are listed on the sign-in page, and you can click one to fill in the form)
+- **Login:** any name, any valid email and a password of at least 6 characters
 
 ## Features
 
 **Required**
 
 - Responsive dashboard layout: a fixed sidebar on desktop (≥1024px), and a top bar with a slide-out menu on tablet and mobile
-- Posts table (ID, User ID, Title, Body preview) loaded with React Query and Axios
+- Posts table (S/N, Title, Author, Body preview) loaded with React Query and Axios. Author names come from JSONPlaceholder's `/users` (fetched once and cached); if that request fails the table still shows, with "User 3"-style labels. Click anywhere on a row to open the post, where you can edit or delete it
 - Loading skeleton, error state with a **Try again** button, and empty state
 - Client-side pagination, 10 posts per page
 - A **Create post** modal built with Formik and Yup, with an error under each field, a submit button that is disabled while saving, a success toast, and the new post shown at the top of the table
@@ -20,7 +20,7 @@ A responsive Next.js dashboard that lists posts from [JSONPlaceholder](https://j
 
 - 🔍 Search posts by title (the current page and search are kept in the URL, so refresh and back keep your place)
 - 📄 Post details page at `/posts/:id` using `GET /posts/:id`
-- ✏️ Edit (`PUT`) and 🗑️ delete (`DELETE`) with **optimistic updates** that roll back if the request fails
+- ✏️ Edit (`PUT`) and 🗑️ delete (`DELETE`) from the post page, with **optimistic updates** that roll back if the request fails
 - 💀 Skeleton loaders
 - 🌙 Dark mode (follows your system setting at first, remembers your choice, and never flashes the wrong theme on load)
 - ✅ 44 unit and component tests with Vitest and React Testing Library
@@ -52,13 +52,9 @@ npm run typecheck  # TypeScript, no emit
 
 No environment variables are needed.
 
-### Demo accounts
+### Signing in
 
-| Email                | Password    | Role   |
-| -------------------- | ----------- | ------ |
-| `admin@example.com`  | `admin123`  | Admin  |
-| `editor@example.com` | `editor123` | Editor |
-| `viewer@example.com` | `viewer123` | Viewer |
+There are no fixed accounts. Enter any name, any valid email and a password of at least 6 characters.
 
 ## Project structure
 
@@ -103,31 +99,31 @@ src/
 
 **Optimistic edit and delete.** `onMutate` updates the cache right away and saves a snapshot. `onError` restores the snapshot and a toast explains what happened. Creating a post isn't optimistic, because the post needs an id from the server first and the brief asks for it to show after a successful request.
 
-**Forms.** Create and edit share one `PostForm` component. Formik owns the form state and Yup holds the rules (`lib/validation/post.ts`). The User ID field is a `<select>` (users 1–10), so its value is a string, and the schema turns an empty choice into "User ID is required" rather than "must be a number". Errors appear once a field is touched or the form is submitted. `noValidate` turns off the browser's own popups so the Yup messages are what users see. If the request fails, the form stays open and shows the error.
+**Forms.** Create and edit share one `PostForm` component. Formik owns the form state and Yup holds the rules (`lib/validation/post.ts`). The form only asks for a title and body. JSONPlaceholder needs a `userId`, so a new post is sent with a random user from 1–10, while the app records the signed-in user's name as its author (a cache-only `authorName` field) and shows that in the table and on the post page. Editing keeps the post's existing author. Errors appear once a field is touched or the form is submitted. `noValidate` turns off the browser's own popups so the Yup messages are what users see. If the request fails, the form stays open and shows the error.
 
 **Accessibility.**
 - The modal uses `role="dialog"` with `aria-modal`, is labelled by its title, keeps Tab focus inside, closes on Escape, and returns focus to the button that opened it. The mobile menu uses the same focus-trap hook.
 - Every field has a `<label>`. Errors are linked with `aria-describedby` and `aria-invalid`.
 - The table is a real `<table>` with a caption and `scope="col"` headers.
-- Icon-only buttons have labels (e.g. "Edit post 5").
+- Each row is one link: the title link is stretched over the whole row, so the row is clickable with a pointer cursor while keyboard and screen-reader users get a single, clearly named link per post. The arrow at the end is decorative.
 - There is one global `:focus-visible` ring, a skip link, `aria-current` on the active page and nav item, and live regions for toasts and loading states.
 - Animations turn off when `prefers-reduced-motion` is set.
 
-**Mock authentication.** The users live in `lib/auth/mock-users.ts`. `POST /api/auth/login` checks the credentials on the server (using the same Yup schema as the form) and sets an `httpOnly` cookie. `proxy.ts` (Next 16's replacement for middleware) sends signed-out visitors to `/login?from=…` and sends them back afterwards. The `from` value is checked so it can't redirect to another site.
+**Mock authentication.** There is no user store: any name, email and password that pass the form's Yup schema sign you in. `POST /api/auth/login` validates them on the server with the same schema and sets an `httpOnly` cookie holding the name and email (base64url JSON), which the header shows. `proxy.ts` (Next 16's replacement for middleware) sends signed-out visitors to `/login?from=…` and sends them back afterwards. The `from` value is checked so it can't redirect to another site.
 
 **Dark mode** uses a `.dark` class on `<html>`. A small inline script in `<head>` sets it before the first paint, and `useSyncExternalStore` keeps the toggle in sync without hydration warnings.
 
 ## Assumptions
 
-- **The login gates the dashboard.** The brief asks that the deployed URL "works without signing in". I read that as "no Vercel or hosting login wall". The app's own sign-in page lists the demo credentials and fills them in with one click, so reviewers can get in straight away.
+- **The login gates the dashboard.** The brief asks that the deployed URL "works without signing in". I read that as "no Vercel or hosting login wall". The app's own sign-in page accepts any name, email and password, so reviewers can get in straight away.
 - **"Shows at the top of the table"** means the first row of page 1. After creating a post, the table jumps to page 1, clears any search and briefly highlights the new row.
 - **The search** matches titles only, ignores case and runs in the browser.
-- **Body preview:** about 70 characters, cut at a word boundary. Hover the cell to see the full text.
+- **Body preview:** about 70 characters, cut at a word boundary. Open the post to read the full text.
 - **Posts you create, edit or delete** last until you refresh the page, because JSONPlaceholder doesn't save them.
 
 ## What I'd improve with more time
 
-- **Real authentication:** signed or encrypted session tokens (e.g. JWT with `jose`), hashed passwords and a database, and role-based permissions (for example, Viewers couldn't edit).
+- **Real authentication:** signed or encrypted session tokens (e.g. JWT with `jose`), a user database with hashed passwords, and role-based permissions.
 - **Keep local changes** in `localStorage` (or use React Query's persister) so they survive a refresh.
 - **Server-side pagination** with `?_page=&_limit=` for large datasets, plus sorting by column.
 - **End-to-end tests** with Playwright covering the responsive layouts and keyboard flows, and automated accessibility checks with axe.

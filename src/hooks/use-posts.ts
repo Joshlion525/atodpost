@@ -26,13 +26,19 @@ export function usePost(id: number) {
   });
 }
 
+interface CreatePostVariables {
+  input: PostInput;
+  /** The signed-in user's name, shown as the author of this new post. */
+  authorName?: string;
+}
+
 export function useCreatePost() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: PostInput): Promise<Post> => {
+    mutationFn: async ({ input, authorName }: CreatePostVariables): Promise<Post> => {
       const created = await createPost(input);
       const cached = queryClient.getQueryData<Post[]>(postKeys.list()) ?? [];
-      return { ...created, id: nextPostId(cached, created.id) };
+      return { ...created, id: nextPostId(cached, created.id), ...(authorName ? { authorName } : {}) };
     },
     onSuccess: (post) => {
       // The API doesn't persist the post, so add it to the cache at the top of the list.
@@ -70,8 +76,10 @@ export function useUpdatePost() {
       queryClient.setQueryData(postKeys.list(), context?.previousList);
       queryClient.setQueryData(postKeys.detail(id), context?.previousPost);
     },
-    onSuccess: (saved, { id }) => {
-      const post: Post = { ...saved, id };
+    onSuccess: (saved, { id }, context) => {
+      // Keep cache-only fields (like `authorName`) that the server response doesn't include.
+      const previous = context?.previousPost ?? context?.previousList?.find((p) => p.id === id);
+      const post: Post = { ...previous, ...saved, id };
       queryClient.setQueryData<Post[]>(postKeys.list(), (old) => old?.map((p) => (p.id === id ? post : p)));
       queryClient.setQueryData(postKeys.detail(id), post);
     },

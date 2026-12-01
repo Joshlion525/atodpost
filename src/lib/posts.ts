@@ -8,6 +8,15 @@ export function isLocalPost(id: number): boolean {
   return id > SEEDED_POST_COUNT;
 }
 
+/** JSONPlaceholder has users 1–10. */
+export const USER_ID_MIN = 1;
+export const USER_ID_MAX = 10;
+
+/** New posts are assigned to a random JSONPlaceholder user; the form doesn't ask. */
+export function randomUserId(random: () => number = Math.random): number {
+  return USER_ID_MIN + Math.floor(random() * (USER_ID_MAX - USER_ID_MIN + 1));
+}
+
 /**
  * JSONPlaceholder always answers a create with id 101, so two new posts would clash.
  * Pick the next id that is free in the cache instead.
@@ -24,6 +33,26 @@ export function truncate(text: string, maxLength: number): string {
   const cut = clean.slice(0, maxLength);
   const lastSpace = cut.lastIndexOf(" ");
   return `${(lastSpace > maxLength * 0.6 ? cut.slice(0, lastSpace) : cut).trimEnd()}…`;
+}
+
+/**
+ * Splits a body into paragraphs for reading. Blank lines separate paragraphs; single line
+ * breaks are treated as soft wraps (JSONPlaceholder hard-wraps its text every few words).
+ */
+export function toParagraphs(text: string): string[] {
+  return text
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.replace(/\s*\n\s*/g, " ").trim())
+    .filter(Boolean);
+}
+
+export function wordCount(text: string): number {
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
+/** Whole minutes at ~200 words per minute, never less than one. */
+export function readingMinutes(text: string): number {
+  return Math.max(1, Math.round(wordCount(text) / 200));
 }
 
 export function filterPostsByTitle(posts: readonly Post[], query: string): Post[] {

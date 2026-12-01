@@ -7,10 +7,11 @@ import { AlertIcon, InboxIcon, PlusIcon, RefreshIcon, SearchIcon } from "@/compo
 import { Pagination } from "@/components/ui/pagination";
 import { StatePanel } from "@/components/ui/state-panel";
 import { usePosts } from "@/hooks/use-posts";
+import { useAuthorNames } from "@/hooks/use-users";
 import { getErrorMessage } from "@/lib/api/errors";
 import { filterPostsByTitle, paginate } from "@/lib/posts";
 import type { Post } from "@/types/post";
-import { CreatePostModal, DeletePostDialog, EditPostModal } from "./post-modals";
+import { CreatePostModal } from "./post-modals";
 import { PostsStats } from "./posts-stats";
 import { PostsTable, PostsTableSkeleton } from "./posts-table";
 
@@ -26,21 +27,15 @@ export function PostsDashboard() {
   const [page, setPage] = useState(() => parsePage(searchParams.get("page")));
   const [search, setSearch] = useState(() => searchParams.get("q") ?? "");
   const [createOpen, setCreateOpen] = useState(false);
-  const [editing, setEditing] = useState<Post | null>(null);
-  const [deleting, setDeleting] = useState<Post | null>(null);
   const [highlightedId, setHighlightedId] = useState<number | null>(null);
   const tableTopRef = useRef<HTMLDivElement>(null);
   const searchId = useId();
-
   const { data: posts, isPending, isError, error, refetch, isFetching } = usePosts();
-
+  const authors = useAuthorNames();
   const filtered = useMemo(() => filterPostsByTitle(posts ?? [], search), [posts, search]);
   const { items, currentPage, totalPages, start, end } = paginate(filtered, page);
-
-  // Mirror page and search in the URL so a refresh or "back" keeps your place.
-  // history.replaceState is picked up by Next's router without a server round trip.
-  // Wait for data first: until then every page clamps to 1 and would wipe ?page= from the URL.
   const hasData = posts !== undefined;
+
   useEffect(() => {
     if (!hasData) return;
     const params = new URLSearchParams();
@@ -65,7 +60,6 @@ export function PostsDashboard() {
   }
 
   function handleCreated(post: Post) {
-    // Show the new post: first page, no filter, highlighted.
     setSearch("");
     setPage(1);
     setHighlightedId(post.id);
@@ -119,9 +113,9 @@ export function PostsDashboard() {
       <PostsTable
         posts={items}
         caption={`Posts, page ${currentPage} of ${totalPages}`}
+        firstSerial={start}
+        authors={authors}
         highlightedId={highlightedId}
-        onEdit={setEditing}
-        onDelete={setDeleting}
       />
     );
   }
@@ -131,7 +125,7 @@ export function PostsDashboard() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">Posts</h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Browse, search and manage posts from JSONPlaceholder.</p>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Select any post to see its details, edit or delete it.</p>
         </div>
         <Button onClick={() => setCreateOpen(true)} leftIcon={<PlusIcon width={18} height={18} />} className="w-full sm:w-auto">
           Create post
@@ -167,11 +161,6 @@ export function PostsDashboard() {
               className="block h-10 w-full rounded-lg border border-slate-300 bg-white pr-3 pl-10 text-sm text-slate-900 placeholder:text-slate-400 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
             />
           </div>
-          {posts && (
-            <p className="text-sm text-slate-500 dark:text-slate-400" aria-live="polite">
-              {hasSearch ? `${filtered.length} of ${posts.length} posts match` : `${posts.length} posts`}
-            </p>
-          )}
         </div>
 
         {content}
@@ -189,8 +178,6 @@ export function PostsDashboard() {
       </section>
 
       <CreatePostModal open={createOpen} onClose={() => setCreateOpen(false)} onCreated={handleCreated} />
-      <EditPostModal post={editing} onClose={() => setEditing(null)} />
-      <DeletePostDialog post={deleting} onClose={() => setDeleting(null)} />
     </div>
   );
 }

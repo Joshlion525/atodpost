@@ -1,5 +1,5 @@
 import axios from "axios";
-import type { SessionUser } from "@/lib/auth/mock-users";
+import type { SessionUser } from "@/lib/auth/session";
 import type { LoginValues } from "@/lib/validation/auth";
 
 /** Talks to this app's own mock auth routes (not JSONPlaceholder). */

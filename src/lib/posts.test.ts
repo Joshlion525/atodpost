@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Post } from "@/types/post";
-import { filterPostsByTitle, isLocalPost, nextPostId, paginate, truncate } from "./posts";
+import { filterPostsByTitle, isLocalPost, nextPostId, paginate, randomUserId, readingMinutes, toParagraphs, truncate, wordCount } from "./posts";
 
 const makePost = (id: number, title = `Post ${id}`): Post => ({ id, userId: 1, title, body: "body" });
 
@@ -63,5 +63,27 @@ describe("paginate", () => {
 
   it("handles an empty list", () => {
     expect(paginate([], 1)).toMatchObject({ items: [], totalPages: 1, start: 0, end: 0 });
+  });
+});
+
+describe("randomUserId", () => {
+  it("always picks a JSONPlaceholder user from 1 to 10", () => {
+    expect(randomUserId(() => 0)).toBe(1);
+    expect(randomUserId(() => 0.5)).toBe(6);
+    expect(randomUserId(() => 0.999999)).toBe(10);
+  });
+});
+
+describe("toParagraphs", () => {
+  it("joins hard-wrapped lines and splits on blank lines", () => {
+    expect(toParagraphs("one\ntwo\n\n  three  \nfour\n\n\n")).toEqual(["one two", "three four"]);
+  });
+});
+
+describe("reading stats", () => {
+  it("counts words and rounds reading time to at least a minute", () => {
+    expect(wordCount("  quick  brown\nfox ")).toBe(3);
+    expect(readingMinutes("short")).toBe(1);
+    expect(readingMinutes(Array(450).fill("word").join(" "))).toBe(2);
   });
 });
