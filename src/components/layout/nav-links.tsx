@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, type ComponentType, type SVGProps } from "react";
-import { BookIcon, PostsIcon } from "@/components/ui/icons";
+import { GridIcon, PostsIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 
 interface NavItem {
@@ -15,8 +15,14 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { label: "Posts", href: "/", icon: PostsIcon, matches: (p) => p === "/" || p.startsWith("/posts") },
-  { label: "API reference", href: "https://jsonplaceholder.typicode.com/guide/", icon: BookIcon, external: true },
+  { label: "Overview", href: "/overview", icon: GridIcon },
+  {
+    label: "Posts",
+    href: "/",
+    icon: PostsIcon,
+    matches: (p) => p === "/" || p.startsWith("/posts"),
+  },
+  // { label: "API reference", href: "https://jsonplaceholder.typicode.com/guide/", icon: BookIcon, external: true },
 ];
 
 const itemClasses =
@@ -39,11 +45,17 @@ function CurrentNavList(props: NavLinksProps) {
   return <NavList {...props} pathname={pathname} />;
 }
 
-function NavList({ onNavigate, pathname }: NavLinksProps & { pathname: string | null }) {
+function NavList({
+  onNavigate,
+  pathname,
+}: NavLinksProps & { pathname: string | null }) {
   return (
     <ul className="space-y-1">
       {NAV_ITEMS.map(({ label, href, icon: Icon, matches, external }) => {
-        const isCurrent = !external && pathname !== null && (matches ? matches(pathname) : pathname === href);
+        const isCurrent =
+          !external &&
+          pathname !== null &&
+          (matches ? matches(pathname) : pathname === href);
         const classes = cn(
           itemClasses,
           isCurrent
@@ -53,13 +65,23 @@ function NavList({ onNavigate, pathname }: NavLinksProps & { pathname: string | 
         return (
           <li key={href}>
             {external ? (
-              <a href={href} target="_blank" rel="noreferrer" className={classes}>
+              <a
+                href={href}
+                target="_blank"
+                rel="noreferrer"
+                className={classes}
+              >
                 <Icon />
                 {label}
                 <span className="sr-only">(opens in a new tab)</span>
               </a>
             ) : (
-              <Link href={href} onClick={onNavigate} aria-current={isCurrent ? "page" : undefined} className={classes}>
+              <Link
+                href={href}
+                onClick={onNavigate}
+                aria-current={isCurrent ? "page" : undefined}
+                className={classes}
+              >
                 <Icon />
                 {label}
               </Link>

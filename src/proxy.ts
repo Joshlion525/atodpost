@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getUserFromSession, SESSION_COOKIE } from "@/lib/auth/session";
+import { getUserFromSession, HOME_PATH, SESSION_COOKIE } from "@/lib/auth/session";
 
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
@@ -13,7 +13,7 @@ export function proxy(request: NextRequest) {
   }
 
   if (user && isLoginPage) {
-    return NextResponse.redirect(new URL("/", request.url));
+    return NextResponse.redirect(new URL(HOME_PATH, request.url));
   }
 
   return NextResponse.next();

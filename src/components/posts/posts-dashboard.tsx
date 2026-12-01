@@ -12,7 +12,6 @@ import { getErrorMessage } from "@/lib/api/errors";
 import { filterPostsByTitle, paginate } from "@/lib/posts";
 import type { Post } from "@/types/post";
 import { CreatePostModal } from "./post-modals";
-import { PostsStats } from "./posts-stats";
 import { PostsTable, PostsTableSkeleton } from "./posts-table";
 
 const HIGHLIGHT_MS = 4000;
@@ -132,8 +131,6 @@ export function PostsDashboard() {
         </Button>
       </div>
 
-      <PostsStats posts={posts} />
-
       <section
         ref={tableTopRef}
         aria-labelledby={`${searchId}-heading`}
@@ -189,7 +186,6 @@ export function PostsDashboardFallback() {
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">Posts</h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Browse, search and manage posts from JSONPlaceholder.</p>
       </div>
-      <PostsStats posts={undefined} />
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         <PostsTableSkeleton />
       </div>

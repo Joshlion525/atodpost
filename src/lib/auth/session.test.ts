@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createSession, getUserFromSession, safeRedirectPath } from "./session";
+import { createSession, getUserFromSession, HOME_PATH, safeRedirectPath } from "./session";
 
 describe("session cookie", () => {
   it("round-trips the name and email, tidying whitespace and case", () => {
@@ -21,17 +21,17 @@ describe("session cookie", () => {
   it("treats missing, garbled or old-format cookies as signed out", () => {
     expect(getUserFromSession(undefined)).toBeUndefined();
     expect(getUserFromSession("%%%not-base64")).toBeUndefined();
-    // Cookies from before names were added held only the email.
     expect(getUserFromSession("jane.doe@example.com")).toBeUndefined();
   });
 });
 
 describe("safeRedirectPath", () => {
-  it("only allows same-site paths outside /login", () => {
+  it("only allows same-site paths outside /login, otherwise lands on the overview", () => {
+    expect(HOME_PATH).toBe("/overview");
     expect(safeRedirectPath("/posts/3?x=1")).toBe("/posts/3?x=1");
-    expect(safeRedirectPath("//evil.example")).toBe("/");
-    expect(safeRedirectPath("https://evil.example")).toBe("/");
-    expect(safeRedirectPath("/login")).toBe("/");
-    expect(safeRedirectPath(null)).toBe("/");
+    expect(safeRedirectPath("//evil.example")).toBe(HOME_PATH);
+    expect(safeRedirectPath("https://evil.example")).toBe(HOME_PATH);
+    expect(safeRedirectPath("/login")).toBe(HOME_PATH);
+    expect(safeRedirectPath(null)).toBe(HOME_PATH);
   });
 });

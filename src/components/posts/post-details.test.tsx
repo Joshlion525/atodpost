@@ -27,7 +27,7 @@ describe("<PostDetails />", () => {
     api.getPost.mockResolvedValue({ id: 3, userId: 1, title: "Seeded post 3", body: "Body for post 3." });
     renderWithProviders(<PostDetails id={3} />);
 
-    expect(await screen.findAllByText("Leanne Graham")).toHaveLength(2);
+    expect(await screen.findByText("Leanne Graham")).toBeInTheDocument();
     expect(screen.queryByText("User ID")).not.toBeInTheDocument();
   });
 

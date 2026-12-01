@@ -8,6 +8,10 @@ export const userKeys = {
   all: ["users"] as const,
 };
 
+export function useUsers() {
+  return useQuery({ queryKey: userKeys.all, queryFn: getUsers });
+}
+
 export function useAuthorNames(): ReadonlyMap<number, string> {
   const { data } = useQuery({
     queryKey: userKeys.all,
