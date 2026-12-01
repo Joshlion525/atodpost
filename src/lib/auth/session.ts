@@ -3,8 +3,9 @@ import { MOCK_USERS, type MockUser, type SessionUser } from "./mock-users";
 export const SESSION_COOKIE = "atod_session";
 export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 8; // 8 hours
 
-export function toSessionUser({ password: _password, ...user }: MockUser): SessionUser {
-  return user;
+/** Strips the password before a user leaves the server. */
+export function toSessionUser(user: MockUser): SessionUser {
+  return { id: user.id, name: user.name, email: user.email, role: user.role };
 }
 
 export function findUserByCredentials(email: string, password: string): MockUser | undefined {
